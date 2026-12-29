@@ -1,0 +1,31 @@
+{
+  "name": "correio-elegante",
+  "version": "0.8.1",
+  "description": "App de encontros gratuito, aberto e sem servidor central",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test test/core.test.mjs test/model.test.mjs test/gap.test.mjs",
+    "build": "node build.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "simula": "node test/simula.mjs",
+    "simula2": "node test/simula-olhares.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@noble/hashes": "^2.5.1",
+    "nostr-tools": "^2.26.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/caprasimo": "^5.3.1",
+    "@vladmandic/face-api": "^1.7.15",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "ws": "^8.23.4"
+  },
+  "type": "module"
+}
