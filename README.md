@@ -112,6 +112,10 @@ Antes do cadastro, a câmera estima a idade pelo rosto. É gratuita e roda no ap
 
 Expirar ou apagar é um pedido: um mensageiro pode não obedecer, e alguém pode ter copiado antes. A imagem da câmera na conferência de idade não é guardada em lugar nenhum.
 
+## Quantos perfis há
+
+`contador.html` conta os perfis no ar em cada mensageiro. Não abre nenhum e não identifica ninguém.
+
 ## Rodar e publicar
 
     npm install

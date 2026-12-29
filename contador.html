@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#eef2fb"><link rel="icon" href="icone-192.png"><title>Correio Elegante em números</title><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src wss: ws://127.0.0.1:*;base-uri 'none';form-action 'none'">
+<style>*{box-sizing:border-box;margin:0}body{background:#eef2fb;color:#1a1d45;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 60px;max-width:520px;margin:auto}h1{font-size:26px;line-height:1.2}.n{font-size:112px;font-weight:800;line-height:1;margin-top:28px;font-variant-numeric:tabular-nums}.l{font-size:21px;font-weight:600}dl{margin:30px 0;border-top:1px solid #cdd5ea}dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #cdd5ea}dd{font-weight:700;margin:0;font-variant-numeric:tabular-nums}button{width:100%;min-height:50px;border:0;border-radius:8px;background:#1a1d45;color:#fff;font:600 17px system-ui}button:disabled{opacity:.55}.q{color:#555a80;font-size:15px;margin-top:16px}:focus-visible{outline:3px solid #2850c8;outline-offset:2px}</style></head><body>
+<h1>Correio Elegante em números</h1><p class="n" id="n">…</p><p class="l" id="l" role="status">Contando os perfis…</p>
+<dl><div><dt>Desde a sua última visita</dt><dd id="d">–</dd></div><div><dt>Publicados ou atualizados em 24 horas</dt><dd id="h">–</dd></div><div><dt>Nos últimos 7 dias</dt><dd id="s">–</dd></div><div><dt>Servidores que responderam</dt><dd id="r">–</dd></div></dl>
+<button id="b" type="button">Contar de novo</button>
+<p class="q">São perfis, não pessoas: quem criou dois conta duas vezes. Quem apagou ou ficou 30 dias sem abrir o app sai da conta. A página não abre os perfis nem mostra quem é cada um.</p>
+<script>
+const R=["wss://nos.lol","wss://relay.primal.net","wss://relay.nostr.net","wss://offchain.pub","wss://nostr.oxtr.dev"],TAG="15acc09ed27b423879a4fd2de48e52b1cf9af5b00a93ee728d8580f772dc22b5",BITS=14,$=i=>document.getElementById(i)
+const relays=new URLSearchParams(location.search).get('teste')&&location.hostname==='127.0.0.1'?['ws://127.0.0.1:7001']:R
+const pow=id=>{let n=0;for(const c of id){const v=parseInt(c,16);if(v){n+=Math.clz32(v)-28;break}n+=4}return n}
+// Lê todas as páginas de um servidor. Se ele cair no meio, aproveita o que veio.
+const read=u=>new Promise(done=>{const all=[];let page=[],until,s,ok=false;const end=()=>{clearTimeout(t);try{s.close()}catch{}done({ok,all})},t=setTimeout(end,15000),ask=()=>{page=[];s.send(JSON.stringify(['REQ','n',{kinds:[30078],'#t':[TAG],limit:500,...(until?{until}:{})}]))}
+try{s=new WebSocket(u)}catch{return end()}s.onopen=ask;s.onerror=end;s.onclose=end
+s.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch{return}if(d[0]==='EVENT'&&d[2]?.id)page.push(d[2]);else if(d[0]==='EOSE'){ok=true;const novos=page.filter(e=>!all.some(x=>x.id===e.id));all.push(...novos);if(novos.length&&page.length>=100&&all.length<20000){until=Math.min(...page.map(e=>e.created_at));ask()}else end()}else if(d[0]==='CLOSED')end()}})
+async function count(){$('b').disabled=true;$('l').textContent='Contando os perfis…';const L=await Promise.all(relays.map(read)),now=Date.now()/1000,last=new Map()
+for(const e of L.flatMap(x=>x.all))if(!(last.get(e.pubkey)?.created_at>=e.created_at))last.set(e.pubkey,e)
+const live=[...last.values()].filter(e=>e.content&&pow(e.id)>=BITS&&!(+(e.tags.find(t=>t[0]==='expiration')?.[1]??Infinity)<now)),up=L.filter(x=>x.ok).length,since=d=>live.filter(e=>e.created_at>now-d*86400).length
+$('b').disabled=false;$('r').textContent=up+' de '+relays.length
+if(!up){$('n').textContent='?';$('l').textContent='Nenhum servidor respondeu. Confira a internet e tente de novo.';return}
+$('n').textContent=live.length;$('l').textContent=live.length===1?'perfil no ar agora':'perfis no ar agora';$('h').textContent=since(1);$('s').textContent=since(7)
+try{const o=JSON.parse(localStorage['ce-contador']||'null');if(o){const x=live.length-o.n;$('d').textContent=(x>0?'+':'')+x+' ('+new Date(o.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'}else $('d').textContent='primeira contagem';localStorage['ce-contador']=JSON.stringify({n:live.length,t:Date.now()})}catch{}}
+$('b').onclick=count;count()
+</script></body></html>
